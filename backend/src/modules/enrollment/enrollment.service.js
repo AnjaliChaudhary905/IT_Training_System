@@ -3,6 +3,7 @@ import Course from "../courses/course.model.js";
 import Enrollment from "./enrollment.model.js";
 import User from "../users/user.model.js";
 
+
 const createEnrollment = async (studentId, courseId) => {
     const student = await User.findOne({
         _id: studentId,
@@ -36,12 +37,35 @@ const createEnrollment = async (studentId, courseId) => {
         throw error;
     }
 
+    // Check whether an enrollment already exists
     const existingEnrollment = await Enrollment.findOne({
         student: studentId,
         course: courseId,
     });
 
     if (existingEnrollment) {
+
+        // Allow re-enrollment if previous enrollment was cancelled
+        if (existingEnrollment.status === "cancelled") {
+            existingEnrollment.status = "pending";
+            existingEnrollment.progress = 0;
+            existingEnrollment.completedAt = null;
+            existingEnrollment.enrollmentDate = new Date();
+
+            await existingEnrollment.save();
+
+            return await Enrollment.findById(existingEnrollment._id)
+                .populate(
+                    "student",
+                    "firstName lastName email phone role avatar"
+                )
+                .populate(
+                    "course",
+                    "title description category level duration fee enrollmentDeadline image isActive"
+                );
+        }
+
+        // Prevent duplicate active or rejected enrollments
         const error = new Error(
             "Student is already enrolled in this course"
         );
@@ -49,6 +73,7 @@ const createEnrollment = async (studentId, courseId) => {
         throw error;
     }
 
+    // Create a new enrollment
     const enrollment = await Enrollment.create({
         student: studentId,
         course: courseId,
@@ -65,6 +90,7 @@ const createEnrollment = async (studentId, courseId) => {
             "title description category level duration fee enrollmentDeadline image isActive"
         );
 };
+
 
 const getMyEnrollments = async (studentId) => {
     return await Enrollment.find({

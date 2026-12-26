@@ -25,10 +25,22 @@ const getInstructorDashboard = asyncHandler(async (req, res) => {
         "Instructor dashboard fetched successfully"
     );
 });
+const getStudentDashboard = asyncHandler(async (req, res) => {
+    const dashboard = await dashboardService.getStudentDashboard(
+        req.user._id
+    );
+
+    return successResponse(
+        res,
+        dashboard,
+        "Student dashboard fetched successfully"
+    );
+});
 
 const dashboardController = {
     getAdminDashboard,
     getInstructorDashboard,
+    getStudentDashboard,
 }
 
 export default dashboardController;

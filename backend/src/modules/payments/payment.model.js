@@ -33,6 +33,7 @@ const paymentSchema = new mongoose.Schema(
                 "esewa",
                 "khalti",
                 "bank_transfer",
+                "mock",
             ],
             default: "cash",
         },
@@ -65,10 +66,24 @@ const paymentSchema = new mongoose.Schema(
     }
 );
 
+// General enrollment and payment status lookup.
+paymentSchema.index({
+    enrollment: 1,
+    status: 1,
+});
+
+// Prevent multiple successful payments for one enrollment.
+// Pending, failed, and refunded payments are not restricted.
 paymentSchema.index(
     {
         enrollment: 1,
-        status: 1,
+    },
+    {
+        unique: true,
+        partialFilterExpression: {
+            status: "paid",
+        },
+        name: "unique_paid_payment_per_enrollment",
     }
 );
 

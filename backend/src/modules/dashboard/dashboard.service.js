@@ -289,11 +289,159 @@ const getInstructorDashboard = async (instructorId) => {
         recentEnrollments,
     };
 };
+const getStudentDashboard = async (studentId) => {
+    // Filter all student-related records by the logged-in student's ID.
+    const studentFilter = {
+        student: studentId,
+    };
+
+    const [
+        totalEnrollments,
+        approvedCourses,
+        completedCourses,
+        pendingEnrollments,
+        presentAttendance,
+        absentAttendance,
+        lateAttendance,
+        totalPayments,
+        paidPayments,
+        pendingPayments,
+        failedPayments,
+        refundedPayments,
+        recentEnrollments,
+        recentPayments,
+        paidAmountResult,
+    ] = await Promise.all([
+        // Enrollment statistics
+        Enrollment.countDocuments(studentFilter),
+
+        Enrollment.countDocuments({
+            ...studentFilter,
+            status: "approved",
+        }),
+
+        Enrollment.countDocuments({
+            ...studentFilter,
+            status: "completed",
+        }),
+
+        Enrollment.countDocuments({
+            ...studentFilter,
+            status: "pending",
+        }),
+
+        // Attendance statistics
+        Attendance.countDocuments({
+            ...studentFilter,
+            status: "present",
+        }),
+
+        Attendance.countDocuments({
+            ...studentFilter,
+            status: "absent",
+        }),
+
+        Attendance.countDocuments({
+            ...studentFilter,
+            status: "late",
+        }),
+
+        // Payment statistics
+        Payment.countDocuments(studentFilter),
+
+        Payment.countDocuments({
+            ...studentFilter,
+            status: "paid",
+        }),
+
+        Payment.countDocuments({
+            ...studentFilter,
+            status: "pending",
+        }),
+
+        Payment.countDocuments({
+            ...studentFilter,
+            status: "failed",
+        }),
+
+        Payment.countDocuments({
+            ...studentFilter,
+            status: "refunded",
+        }),
+
+        // Recent enrollments belonging to this student
+        Enrollment.find(studentFilter)
+            .populate("course", "title fee image")
+            .sort({ createdAt: -1 })
+            .limit(5),
+
+        // Recent payments belonging to this student
+        Payment.find(studentFilter)
+            .populate("course", "title")
+            .sort({ createdAt: -1 })
+            .limit(5),
+
+        // Total amount paid by this student
+        Payment.aggregate([
+            {
+                $match: {
+                    student: studentId,
+                    status: "paid",
+                },
+            },
+            {
+                $group: {
+                    _id: null,
+                    totalPaidAmount: {
+                        $sum: "$amount",
+                    },
+                },
+            },
+        ]),
+    ]);
+
+    const totalPaidAmount =
+        paidAmountResult.length > 0
+            ? paidAmountResult[0].totalPaidAmount
+            : 0;
+
+    return {
+        overview: {
+            totalEnrollments,
+            approvedCourses,
+            completedCourses,
+            pendingEnrollments,
+        },
+
+        attendance: {
+            present: presentAttendance,
+            absent: absentAttendance,
+            late: lateAttendance,
+            total:
+                presentAttendance +
+                absentAttendance +
+                lateAttendance,
+        },
+
+        payments: {
+            totalPayments,
+            paid: paidPayments,
+            pending: pendingPayments,
+            failed: failedPayments,
+            refunded: refundedPayments,
+            totalPaidAmount,
+        },
+
+        recentEnrollments,
+        recentPayments,
+    };
+};
 
 
 const dashboardService = {
     getAdminDashboard,
     getInstructorDashboard,
+    getStudentDashboard,
 };
 
 

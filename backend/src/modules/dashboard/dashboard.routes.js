@@ -18,5 +18,11 @@ router.get(
     authorize("instructor"),
     dashboardController.getInstructorDashboard
 );
+router.get(
+    "/student",
+    protect,
+    authorize("student"),
+    dashboardController.getStudentDashboard
+);
 
 export default router;

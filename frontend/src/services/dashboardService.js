@@ -32,3 +32,13 @@ export const getInstructorDashboard = async () => {
         throw error;
     }
 };
+
+export const getStudentDashboard = async () => {
+    try {
+        const response = await api.get("/dashboard/student");
+        return response.data;
+    } catch (error) {
+        console.error("Failed to fetch student dashboard:", error);
+        throw error;
+    }
+};

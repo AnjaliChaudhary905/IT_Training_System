@@ -6,6 +6,7 @@ import ProtectedRoute from "./ProtectedRoute";
 import Home from "../pages/public/Home";
 import About from "../pages/public/About";
 import Courses from "../pages/public/Courses";
+import CourseDetails from "../pages/public/CourseDetails";
 import Instructors from "../pages/public/Instructors";
 import Contact from "../pages/public/Contact";
 
@@ -25,6 +26,7 @@ import AdminStudentForm from "../pages/admin/AdminStudentForm";
 import AdminEnrollments from "../pages/admin/AdminEnrollments";
 import AdminEnrollmentDetails from "../pages/admin/AdminEnrollmentDetails";
 import AdminAttendance from "../pages/admin/AdminAttendance";
+import AdminPayments from "../pages/admin/AdminPayments";
 
 import InstructorLayout from "../pages/instructor/InstructorLayout";
 import InstructorDashboard from "../pages/instructor/InstructorDashboard";
@@ -32,6 +34,14 @@ import InstructorCourses from "../pages/instructor/InstructorCourses";
 import InstructorAttendance from "../pages/instructor/InstructorAttendance";
 import InstructorCourseDetails from "../pages/instructor/InstructorCourseDetails";
 import InstructorProfile from "../pages/instructor/InstructorProfile";
+
+import StudentLayout from "../pages/student/StudentLayout";
+import StudentDashboard from "../pages/student/StudentDashboard";
+import StudentCourses from "../pages/student/StudentCourses";
+import StudentCourseDetails from "../pages/student/StudentCourseDetails";
+import StudentAttendance from "../pages/student/StudentAttendance";
+import StudentPayments from "../pages/student/StudentPayments";
+import StudentProfile from "../pages/student/StudentProfile";
 
 const AppRoutes = () => {
     return (
@@ -43,6 +53,7 @@ const AppRoutes = () => {
                 <Route path="/" element={<Home />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/courses" element={<Courses />} />
+                <Route path="/courses/:id" element={<CourseDetails />} />
                 <Route path="/instructors" element={<Instructors />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/login" element={<Login />} />
@@ -72,6 +83,7 @@ const AppRoutes = () => {
                     <Route path="enrollments" element={<AdminEnrollments />} />
                     <Route path="enrollments/:id" element={<AdminEnrollmentDetails />} />
                     <Route path="attendance" element={<AdminAttendance />} />
+                    <Route path="payments" element={<AdminPayments />} />
 
                 </Route>
             </Route>
@@ -90,22 +102,15 @@ const AppRoutes = () => {
 
 
             {/* ================= STUDENT ================= */}
-
-            <Route
-                element={
-                    <ProtectedRoute allowedRoles={["student"]} />
-                }
-            >
-                <Route
-                    path="/student"
-                    element={
-                        <div className="p-8">
-                            <h1 className="text-3xl font-bold">
-                                Student Dashboard
-                            </h1>
-                        </div>
-                    }
-                />
+            <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
+                <Route path="/student" element={<StudentLayout />}>
+                    <Route index element={<StudentDashboard />} />
+                    <Route path="courses" element={<StudentCourses />} />
+                    <Route path="courses/:enrollmentId" element={<StudentCourseDetails />} />
+                    <Route path="attendance" element={<StudentAttendance />} />
+                    <Route path="payments" element={<StudentPayments />} />
+                    <Route path="profile" element={<StudentProfile />} />
+                </Route>
             </Route>
 
 

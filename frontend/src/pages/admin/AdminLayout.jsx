@@ -7,6 +7,7 @@ import {
     UserRoundCog,
     ClipboardList,
     ClipboardCheck,
+    CreditCard,
     MessageSquare,
     Settings,
     LogOut,
@@ -59,6 +60,11 @@ const AdminLayout = () => {
             name: "Attendance",
             path: "/admin/attendance",
             icon: ClipboardCheck,
+        },
+        {
+            name: "Payments",
+            path: "/admin/payments",
+            icon: CreditCard,
         },
     ];
 

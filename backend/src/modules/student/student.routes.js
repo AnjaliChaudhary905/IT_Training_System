@@ -3,6 +3,7 @@ import express from "express";
 import protect from "../../middleware/auth.middleware.js";
 import authorize from "../../middleware/authorize.middleware.js";
 import studentController from "./student.controller.js";
+import upload from "../../middleware/upload.middleware.js";
 
 import {
     studentIdValidation,
@@ -29,9 +30,17 @@ router.patch(
     "/me",
     protect,
     authorize("student"),
+    upload.single("image"),
     updateStudentValidation,
     validate,
     studentController.updateMyProfile
+);
+
+router.delete(
+    "/me/avatar",
+    protect,
+    authorize("student"),
+    studentController.removeMyAvatar
 );
 
 

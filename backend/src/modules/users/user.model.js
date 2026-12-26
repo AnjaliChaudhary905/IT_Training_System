@@ -49,6 +49,11 @@ const userSchema = new mongoose.Schema(
             default: "",
         },
 
+        avatarPublicId: {
+            type: String,
+            default: "",
+        },
+
         specialization: {
             type: String,
             default: "",

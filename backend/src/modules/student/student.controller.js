@@ -20,13 +20,27 @@ const getMyProfile = asyncHandler(async (req, res) => {
 const updateMyProfile = asyncHandler(async (req, res) => {
     const student = await studentService.updateMyProfile(
         req.user._id,
-        req.body
+        req.body,
+        req.file
     );
 
     return successResponse(
         res,
         student,
         "Student profile updated successfully",
+        200
+    );
+});
+
+const removeMyAvatar = asyncHandler(async (req, res) => {
+    const student = await studentService.removeMyAvatar(
+        req.user._id
+    );
+
+    return successResponse(
+        res,
+        student,
+        "Profile image removed successfully",
         200
     );
 });
@@ -92,6 +106,7 @@ const updateStudentStatus = asyncHandler(async (req, res) => {
 const studentController = {
     getMyProfile,
     updateMyProfile,
+    removeMyAvatar,
     getAllStudents,
     getStudentById,
     updateStudent,

@@ -37,7 +37,7 @@ const Login = () => {
 
             const response = await login(formData);
             console.log("LOGIN RESPONSE:", JSON.stringify(response, null, 2));
-            console.log("USER ROLE:", response?.data?.role);
+            console.log("USER ROLE:", response?.data?.user?.role);
 
             if (response?.success) {
                 toast.success(response.message || "Login successful");

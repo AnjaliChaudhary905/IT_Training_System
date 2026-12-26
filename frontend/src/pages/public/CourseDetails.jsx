@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -7,17 +8,24 @@ import {
     BookOpen,
     CheckCircle,
 } from "lucide-react";
+import { toast } from "react-hot-toast";
 
 import courseServices from "../../services/courseService";
+import enrollmentServices from "../../services/enrollmentService";
+import useAuth from "../../hooks/useAuth";
 
 const CourseDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
 
+    const { user, isAuthenticated } = useAuth();
+
     const [course, setCourse] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [enrolling, setEnrolling] = useState(false);
 
+    // Fetch course details
     useEffect(() => {
         const loadCourse = async () => {
             try {
@@ -39,6 +47,44 @@ const CourseDetails = () => {
         loadCourse();
     }, [id]);
 
+    // Handle course enrollment
+    const handleEnrollment = async () => {
+        // Check authentication
+        if (!isAuthenticated) {
+            toast.error("Please log in to enroll in this course.");
+            navigate("/login");
+            return;
+        }
+
+        // Only students can enroll
+        if (user?.role?.toLowerCase() !== "student") {
+            toast.error("Only students can enroll in courses.");
+            return;
+        }
+
+        try {
+            setEnrolling(true);
+
+            await enrollmentServices.createEnrollment({
+                courseId: course._id,
+            });
+
+            toast.success("Successfully enrolled in the course!");
+
+            navigate("/student/courses");
+        } catch (error) {
+            console.error("Enrollment error:", error);
+
+            toast.error(
+                error.response?.data?.message ||
+                "Unable to enroll in this course. Please try again."
+            );
+        } finally {
+            setEnrolling(false);
+        }
+    };
+
+    // Loading state
     if (loading) {
         return (
             <main className="min-h-screen bg-slate-50 px-6 py-20">
@@ -61,6 +107,7 @@ const CourseDetails = () => {
         );
     }
 
+    // Error state
     if (error || !course) {
         return (
             <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6">
@@ -298,19 +345,24 @@ const CourseDetails = () => {
                                     </span>
 
                                     <span className="font-medium text-[#071A40]">
-                                        {new Date(
-                                            course.enrollmentDeadline
-                                        ).toLocaleDateString()}
+                                        {course.enrollmentDeadline
+                                            ? new Date(
+                                                course.enrollmentDeadline
+                                            ).toLocaleDateString()
+                                            : "Not specified"}
                                     </span>
                                 </div>
 
                             </div>
 
+                            {/* Enrollment Button */}
                             <button
                                 type="button"
-                                className="mt-7 w-full rounded-xl bg-[#C47D10] py-3.5 font-semibold text-white transition hover:bg-[#A9670D]"
+                                onClick={handleEnrollment}
+                                disabled={enrolling}
+                                className="mt-7 w-full rounded-xl bg-[#C47D10] py-3.5 font-semibold text-white transition hover:bg-[#A9670D] disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                Enroll Now
+                                {enrolling ? "Enrolling..." : "Enroll Now"}
                             </button>
 
                         </div>

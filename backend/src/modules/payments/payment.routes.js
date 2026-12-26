@@ -8,13 +8,63 @@ import paymentController from "./payment.controller.js";
 
 import {
     createPaymentValidation,
+    mockInitiationValidation,
+    mockResultValidation,
     paymentIdValidation,
     updatePaymentStatusValidation,
 } from "./payment.validation.js";
 
-
 const router = express.Router();
 
+// Development-only mock payment routes.
+router.post(
+    "/mock/initiate",
+    protect,
+    authorize("student"),
+    mockInitiationValidation,
+    validate,
+    paymentController.initiateMockPayment
+);
+
+router.post(
+    "/mock/:id/result",
+    protect,
+    authorize("student"),
+    mockResultValidation,
+    validate,
+    paymentController.completeMockPayment
+);
+
+// Public eSewa callback routes.
+router.get(
+    "/esewa/success",
+    paymentController.esewaSuccess
+);
+
+router.get(
+    "/esewa/failure",
+    paymentController.esewaFailure
+);
+
+// Student starts an eSewa payment.
+router.post(
+    "/esewa/initiate",
+    protect,
+    authorize("student"),
+    paymentController.initiateEsewaPayment
+);
+
+// Student rechecks an existing eSewa payment.
+router.post(
+    "/esewa/verify/:id",
+    protect,
+    authorize("student"),
+    paymentIdValidation,
+    validate,
+    paymentController.recheckEsewaPayment
+);
+
+// Existing manual payment route.
 router.post(
     "/",
     protect,
@@ -24,6 +74,7 @@ router.post(
     paymentController.createPayment
 );
 
+// Student payment history.
 router.get(
     "/me",
     protect,
@@ -31,6 +82,7 @@ router.get(
     paymentController.getMyPayments
 );
 
+// Admin payment list.
 router.get(
     "/",
     protect,
@@ -38,6 +90,7 @@ router.get(
     paymentController.getAllPayments
 );
 
+// Get individual payment.
 router.get(
     "/:id",
     protect,
@@ -47,6 +100,7 @@ router.get(
     paymentController.getPaymentById
 );
 
+// Admin updates payment status.
 router.patch(
     "/:id/status",
     protect,
@@ -55,6 +109,5 @@ router.patch(
     validate,
     paymentController.updatePaymentStatus
 );
-
 
 export default router;
